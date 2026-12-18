@@ -1,0 +1,93 @@
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Apple System Accents (Light) */
+  --apple-blue: #007AFF;
+  --apple-blue-hover: #0066D6;
+  --apple-blue-soft: rgba(0, 122, 255, 0.11);
+  --apple-indigo: #5856D6;
+  --apple-indigo-soft: rgba(88, 86, 214, 0.12);
+  --apple-green: #28CD41;
+  --apple-green-deep: #1E9E35;
+  --apple-green-soft: rgba(40, 205, 65, 0.13);
+  --apple-orange: #FF9500;
+  --apple-orange-soft: rgba(255, 149, 0, 0.13);
+  --apple-red: #FF3B30;
+  --apple-red-soft: rgba(255, 59, 48, 0.12);
+  --apple-purple: #AF52DE;
+  --apple-teal: #30B0C7;
+
+  /* Light Surfaces (macOS Sequoia) */
+  --bg-canvas: #F5F5F7;
+  --bg-sidebar: rgba(242, 242, 247, 0.76);
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --bg-glass-strong: rgba(255, 255, 255, 0.92);
+  --bg-card: #FFFFFF;
+  --bg-subtle: rgba(120, 120, 128, 0.08);
+  --bg-subtle-hover: rgba(120, 120, 128, 0.14);
+  --bg-input: rgba(120, 120, 128, 0.09);
+
+  /* Hairlines & Typography */
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.14);
+  --specular-top: inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+  --text-primary: #1D1D1F;
+  --text-secondary: #6E6E73;
+  --text-tertiary: #86868B;
+
+  /* Multi-layered macOS Elevation Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0.5px 0 rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08), 0 24px 64px rgba(0, 0, 0, 0.14);
+  --shadow-sheet: 0 22px 70px 4px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --sidebar-width: 264px;
+  --topbar-height: 54px;
+}
+
+:root[data-theme="dark"] {
+  --apple-blue: #0A84FF;
+  --apple-blue-hover: #409CFF;
+  --apple-blue-soft: rgba(10, 132, 255, 0.18);
+  --apple-indigo: #5E5CE6;
+  --apple-indigo-soft: rgba(94, 92, 230, 0.2);
+  --apple-green: #30D158;
+  --apple-green-deep: #30D158;
+  --apple-green-soft: rgba(48, 209, 88, 0.16);
+  --apple-orange: #FF9F0A;
+  --apple-orange-soft: rgba(255, 159, 10, 0.18);
+  --apple-red: #FF453A;
+  --apple-red-soft: rgba(255, 69, 58, 0.18);
+  --apple-purple: #BF5AF2;
+  --apple-teal: #64D2FF;
+
+  --bg-canvas: #0C0C0F;
+  --bg-sidebar: rgba(24, 24, 29, 0.78);
+  --bg-glass: rgba(28, 28, 34, 0.78);
+  --bg-glass-strong: rgba(34, 34, 41, 0.92);
+  --bg-card: #16161A;
+  --bg-subtle: rgba(255, 255, 255, 0.06);
+  --bg-subtle-hover: rgba(255, 255, 255, 0.11);
+  --bg-input: rgba(255, 255, 255, 0.08);
+
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --specular-top: inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1A6;
+  --text-tertiary: #6E6E73;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45), 0 12px 36px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6), 0 32px 80px rgba(0, 0, 0, 0.5);
+  --shadow-sheet: 0 28px 90px rgba(0, 0, 0, 0.75), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}

@@ -1,0 +1,22 @@
+# Binaries
+/bin/
+/recalld
+/relayd
+
+# Local data
+/.recall-data/
+/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Web
+web/node_modules/
+web/dist/*
+!web/dist/.keep
+
+# OS / IDE
+.DS_Store
+*.swp
+.env
+.env.local

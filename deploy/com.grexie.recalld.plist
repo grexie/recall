@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- macOS launchd daemon for Grexie Recall (self-hosted node) -->
+<!-- Install: cp deploy/com.grexie.recalld.plist ~/Library/LaunchAgents/ && launchctl load -w ~/Library/LaunchAgents/com.grexie.recalld.plist -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.grexie.recalld</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/recalld</string>
+        <string>serve</string>
+        <!-- Optional: point --data-dir anywhere on your filesystem (e.g. an external SSD) -->
+        <!-- <string>--data-dir</string> -->
+        <!-- <string>/Volumes/ExternalSSD/Recall</string> -->
+        <string>--relay</string>
+        <string>wss://recall.grexie.com</string>
+        <string>--connections</string>
+        <string>2</string>
+        <string>--mcp-addr</string>
+        <string>127.0.0.1:7420</string>
+        <string>--extractor</string>
+        <string>local</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/grexie-recalld.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/tmp/grexie-recalld.err.log</string>
+</dict>
+</plist>

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /oauth/
+Disallow: /approve/
+
+Sitemap: https://recall.grexie.com/sitemap.xml
