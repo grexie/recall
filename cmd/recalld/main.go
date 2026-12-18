@@ -14,6 +14,7 @@ import (
 	"syscall"
 
 	"github.com/grexie/recall/pkg/ingest"
+	"github.com/grexie/recall/pkg/protocol"
 	"github.com/grexie/recall/pkg/sentinel"
 	"github.com/grexie/recall/pkg/store"
 )
@@ -79,7 +80,8 @@ func runServe(args []string) {
 	nodeName := fs.String("name", envOr("RECALL_NODE_NAME", defaultNodeName()), "Human-friendly node name")
 	relay := fs.String("relay", os.Getenv("RECALL_RELAY_URL"), "Comma-separated central relay URLs (e.g. wss://recall.grexie.com)")
 	conns := fs.Int("connections", 2, "Number of redundant outbound WebSocket tunnels (>=2)")
-	mcpAddr := fs.String("mcp-addr", envOr("RECALL_MCP_ADDR", "127.0.0.1:7420"), "Local MCP HTTP/SSE listen address (empty to disable)")
+	mcpAddr := fs.String("mcp-addr", envOr("RECALL_MCP_ADDR", "127.0.0.1:7420"), "Local MCP HTTP/SSE listen address (empty to disable TCP)")
+	socketPath := fs.String("socket-path", protocol.DefaultSocketPath(), "User-owned 0600 Unix domain socket path (empty to disable)")
 	watch := fs.String("watch", os.Getenv("RECALL_WATCH_DIRS"), "Comma-separated allow-listed directories to watch")
 	watchNS := fs.String("watch-namespace", envOr("RECALL_WATCH_NAMESPACE", "personal"), "Namespace for watched files")
 	extractor := fs.String("extractor", envOr("RECALL_EXTRACTOR", "local"), "Default multimodal extractor mode: local | cloud")
@@ -118,6 +120,7 @@ func runServe(args []string) {
 		RelayEndpoints: endpoints,
 		Connections:    *conns,
 		LocalMCPAddr:   *mcpAddr,
+		SocketPath:     *socketPath,
 		WatchDirs:      watchDirs,
 		WatchNamespace: *watchNS,
 		OpenAIEmbedKey: os.Getenv("OPENAI_API_KEY"),
@@ -140,6 +143,9 @@ func runServe(args []string) {
 	log.Printf("Grexie Recall %s starting", sentinel.Version)
 	log.Printf("  Node ID:   %s (%s)", node.Identity().NodeID, node.Identity().NodeName)
 	log.Printf("  Data Dir:  %s", *dataDir)
+	if *socketPath != "" {
+		log.Printf("  Socket:    %s (0600)", *socketPath)
+	}
 	log.Printf("  Extractor: %s", *extractor)
 	if node.Identity().AccountID != "" {
 		log.Printf("  Account:   %s (paired)", node.Identity().AccountID)

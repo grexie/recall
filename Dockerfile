@@ -14,11 +14,13 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 COPY --from=web-builder /src/web/dist ./web/dist
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/recalld ./cmd/recalld
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/recalld ./cmd/recalld && \
+    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/recall ./cmd/recall
 
 FROM alpine:3.20
-RUN apk add --no-cache ca-certificates tzdata ffmpeg poppler-utils wget && adduser -D -u 10001 recall
+RUN apk add --no-cache ca-certificates tzdata ffmpeg poppler-utils wget openssh-client && adduser -D -u 10001 recall
 COPY --from=go-builder /out/recalld /usr/local/bin/recalld
+COPY --from=go-builder /out/recall /usr/local/bin/recall
 USER recall
 VOLUME ["/data"]
 EXPOSE 7420

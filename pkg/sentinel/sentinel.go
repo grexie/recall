@@ -33,6 +33,7 @@ type Config struct {
 	RelayEndpoints  []string
 	Connections     int
 	LocalMCPAddr    string
+	SocketPath      string // user-owned 0600 Unix domain socket path (e.g. ~/.grexie-recall/recalld.sock)
 	WatchDirs       []string
 	WatchNamespace  string
 	ExtractorConfig ingest.ExtractorConfig
@@ -116,7 +117,7 @@ func (n *Node) Handler() *RPCHandler    { return n.handler }
 func (n *Node) MCPServer() *mcp.Server  { return n.mcpSrv }
 func (n *Node) Close() error            { return n.store.Close() }
 
-// Run starts background ingest worker, directory watcher, local MCP server, and redundant outbound WebSocket tunnels.
+// Run starts background ingest worker, directory watcher, local Unix socket / HTTP MCP server, and redundant outbound WebSocket tunnels.
 func (n *Node) Run(ctx context.Context) error {
 	go n.worker.Run(ctx)
 
@@ -128,8 +129,43 @@ func (n *Node) Run(ctx context.Context) error {
 		}()
 	}
 
+	var localMux http.Handler
+	if n.cfg.SocketPath != "" || n.cfg.LocalMCPAddr != "" {
+		localMux = n.buildLocalMux()
+	}
+
+	var unixSrv *http.Server
+	var unixCleanup func()
+	if n.cfg.SocketPath != "" {
+		ln, cleanup, err := listenSecureUnixSocket(n.cfg.SocketPath)
+		if err != nil {
+			return fmt.Errorf("bind unix socket: %w", err)
+		}
+		unixCleanup = cleanup
+		unixSrv = &http.Server{
+			Handler:           localMux,
+			ReadHeaderTimeout: 10 * time.Second,
+		}
+		log.Printf("[recalld] Secure user-owned Unix socket ready at %s (mode 0600)", n.cfg.SocketPath)
+		go func() {
+			if err := unixSrv.Serve(ln); err != nil && err != http.ErrServerClosed {
+				log.Printf("[recalld] unix socket server error: %v", err)
+			}
+		}()
+	}
+	defer func() {
+		if unixSrv != nil {
+			shutCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = unixSrv.Shutdown(shutCtx)
+		}
+		if unixCleanup != nil {
+			unixCleanup()
+		}
+	}()
+
 	if n.cfg.LocalMCPAddr != "" {
-		go n.serveLocalMCP(ctx)
+		go n.serveLocalHTTP(ctx, localMux)
 	}
 
 	// Run redundant WebSocket tunnels (blocks until ctx done if endpoints exist).
@@ -142,7 +178,7 @@ func (n *Node) Run(ctx context.Context) error {
 	return nil
 }
 
-func (n *Node) serveLocalMCP(ctx context.Context) {
+func (n *Node) buildLocalMux() http.Handler {
 	mux := http.NewServeMux()
 	staticFS := web.DistFS()
 
@@ -165,9 +201,10 @@ func (n *Node) serveLocalMCP(ctx context.Context) {
 			"node_id":    n.identity.NodeID,
 			"node_name":  n.identity.NodeName,
 			"paired":     n.identity.AccountID != "",
-			"relay_url":  n.identity.RelayURL,
-			"public_url": "http://" + n.cfg.LocalMCPAddr,
-			"version":    Version,
+			"relay_url":   n.identity.RelayURL,
+			"public_url":  "http://" + n.cfg.LocalMCPAddr,
+			"socket_path": n.cfg.SocketPath,
+			"version":     Version,
 		})
 	})
 
@@ -316,6 +353,7 @@ func (n *Node) serveLocalMCP(ctx context.Context) {
 			"blob_bytes":      bb,
 			"pending_reviews": pr,
 			"queued_jobs":     qj,
+			"socket_path":     n.cfg.SocketPath,
 		})
 	})
 
@@ -326,7 +364,7 @@ func (n *Node) serveLocalMCP(ctx context.Context) {
 			return
 		}
 		if staticFS == nil {
-			_, _ = w.Write([]byte("Grexie Recall Sentinel — run `make build-web` to embed Local Web Memory Studio"))
+			_, _ = w.Write([]byte("Grexie Recall — run `make build-web` to embed Local Web Memory Studio"))
 			return
 		}
 		clean := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
@@ -364,9 +402,13 @@ func (n *Node) serveLocalMCP(ctx context.Context) {
 		_, _ = w.Write(data)
 	})
 
+	return mux
+}
+
+func (n *Node) serveLocalHTTP(ctx context.Context, handler http.Handler) {
 	srv := &http.Server{
 		Addr:              n.cfg.LocalMCPAddr,
-		Handler:           mux,
+		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {
@@ -376,9 +418,9 @@ func (n *Node) serveLocalMCP(ctx context.Context) {
 		_ = srv.Shutdown(shutCtx)
 	}()
 
-	log.Printf("[sentinel] Local Web Memory Studio & MCP ready at http://%s (free standalone mode; /mcp, /sse, /healthz)", n.cfg.LocalMCPAddr)
+	log.Printf("[recalld] Local Web Memory Studio & MCP ready at http://%s (free standalone mode; /mcp, /sse, /healthz)", n.cfg.LocalMCPAddr)
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		log.Printf("[sentinel] local server error: %v", err)
+		log.Printf("[recalld] local server error: %v", err)
 	}
 }
 

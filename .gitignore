@@ -1,6 +1,7 @@
 # Binaries
 /bin/
 /recalld
+/recall
 /relayd
 
 # Local data
